@@ -33,5 +33,20 @@ export function crop(c:HTMLCanvasElement){
  }
  if(!n)throw Error('Empty')
  const out=canvas(r-l+1,b-u+1);out.getContext('2d')!.drawImage(c,-l,-u)
- return {out,light:Math.round(Math.max(96,Math.min(114,100+(130-sum/n)*.16)))}
+ return {full:c,out,light:Math.round(Math.max(96,Math.min(114,100+(130-sum/n)*.16)))}
+}
+
+export async function cloud(img:HTMLCanvasElement){
+ const jpeg=(quality:number)=>new Promise<Blob>((res,rej)=>img.toBlob(b=>b?res(b):rej(Error('Encoding failed')),'image/jpeg',quality))
+ let blob=await jpeg(.94)
+ if(blob.size>3900000)blob=await jpeg(.79)
+ const r=await fetch('/api/mask',{method:'POST',headers:{'X-Studio':'1','Content-Type':'application/octet-stream'},body:blob,signal:AbortSignal.timeout(60000)})
+ if(!r.ok)throw Error('Server returned '+r.status)
+ const mask=await createImageBitmap(await r.blob())
+ const c=canvas(img.width,img.height),g=c.getContext('2d')!
+ g.drawImage(mask,0,0,c.width,c.height);mask.close()
+ const frame=g.getImageData(0,0,c.width,c.height)
+ for(let i=0;i<frame.data.length;i+=4)frame.data[i+3]=frame.data[i]
+ g.putImageData(frame,0,0);g.globalCompositeOperation='source-in';g.drawImage(img,0,0)
+ return crop(c)
 }

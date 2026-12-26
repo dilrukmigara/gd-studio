@@ -1,0 +1,17 @@
+services:
+  ai:
+    build: .
+    environment:
+      AI_TOKEN: ${AI_TOKEN:?Set AI_TOKEN in .env}
+    restart: unless-stopped
+  gateway:
+    image: caddy:2-alpine
+    environment:
+      AI_DOMAIN: ${AI_DOMAIN:?Set AI_DOMAIN in .env}
+    ports: ["80:80","443:443"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+    restart: unless-stopped
+volumes:
+  certificates:

@@ -1,0 +1,8 @@
+services:
+  studio:
+    build: .
+    environment:
+      LOCAL_STUDIO: "1"
+    ports:
+      - "127.0.0.1:8787:8080"
+    restart: unless-stopped
