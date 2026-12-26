@@ -1,5 +1,5 @@
 import * as ort from 'onnxruntime-web/wasm'
-ort.env.wasm.wasmPaths="/"
+ort.env.wasm.wasmPaths=new URL("/",location.href).href
 ort.env.wasm.numThreads=1
 let session:Promise<ort.InferenceSession>|undefined
 export function canvas(w:number,h:number){
